@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { SHOP_PRODUCTS, ShopProduct } from '../config/shopProducts';
+import { ShopProduct } from '../config/shopProducts';
 
 export interface UseProductDetailResult {
   product: ShopProduct;
@@ -19,27 +19,30 @@ export interface UseProductDetailResult {
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
 
+const EMPTY_PRODUCT: ShopProduct = {
+  id: '',
+  slug: '',
+  name: 'Loading Product...',
+  category: 'oversized',
+  categoryLabel: 'Oversized',
+  price: 0,
+  pricePaise: 0,
+  color: '#141414',
+  colorName: 'Standard',
+  swatches: [{ name: 'Standard', hex: '#141414' }],
+  availableSizes: ['S', 'M', 'L', 'XL'],
+  primaryImage: '/images/vyomik/products/qikink-tee-cyber-white.png',
+  description: '',
+  fabricSpecs: '240 GSM 100% Combed Cotton',
+};
+
 export function useProductDetail(slug?: string): UseProductDetailResult {
-  // Default to Core Hoodie – Ivory (vy-prod-01)
-  const defaultProduct = SHOP_PRODUCTS[0];
-
-  const [product, setProduct] = useState<ShopProduct>(() => {
-    if (!slug) return defaultProduct;
-    const found = SHOP_PRODUCTS.find((p) => p.slug === slug || p.id === slug);
-    return found || defaultProduct;
-  });
-
+  const [product, setProduct] = useState<ShopProduct>(EMPTY_PRODUCT);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [selectedColor, setSelectedColor] = useState<string>(
-    product.swatches[0]?.name || product.colorName || 'Ivory'
-  );
-
-  const [selectedSize, setSelectedSize] = useState<'XS' | 'S' | 'M' | 'L' | 'XL' | 'XXL'>(
-    product.availableSizes.includes('M') ? 'M' : product.availableSizes[0] || 'M'
-  );
-
+  const [selectedColor, setSelectedColor] = useState<string>('Standard');
+  const [selectedSize, setSelectedSize] = useState<'XS' | 'S' | 'M' | 'L' | 'XL' | 'XXL'>('M');
   const [selectedImageIndex, setSelectedImageIndex] = useState<number>(0);
   const [quantity, setQuantity] = useState<number>(1);
 
@@ -48,39 +51,73 @@ export function useProductDetail(slug?: string): UseProductDetailResult {
     setLoading(true);
 
     async function loadProduct() {
-      // Find fallback from static catalog first
-      const fallback =
-        SHOP_PRODUCTS.find((p) => p.slug === slug || p.id === slug) || defaultProduct;
+      if (!slug) {
+        if (isMounted) {
+          setError('No product specified.');
+          setLoading(false);
+        }
+        return;
+      }
 
       try {
-        const response = await fetch(`${API_BASE_URL}/api/v1/products/${slug || fallback.slug}`);
+        const response = await fetch(`${API_BASE_URL}/api/v1/products/${slug}`);
         if (!response.ok) {
-          throw new Error(`Server returned status ${response.status}`);
+          throw new Error(`Product not found (status ${response.status})`);
         }
         const apiData = await response.json();
         if (isMounted && apiData) {
-          // Extract sizes and colors from API variants if available
-          const variantSizes = (apiData.variants && apiData.variants.length > 0)
-            ? Array.from(new Set(apiData.variants.map((v: any) => v.size as any)))
-            : fallback.availableSizes;
+          const variantSizes =
+            apiData.variants && apiData.variants.length > 0
+              ? (Array.from(new Set(apiData.variants.map((v: any) => v.size))) as any)
+              : ['S', 'M', 'L', 'XL'];
 
-          // Merge API data with rich frontend presentation fields
-          const merged: ShopProduct = {
-            ...fallback,
-            name: apiData.name || fallback.name,
-            description: apiData.description || fallback.description,
-            price: apiData.base_price ? Math.round(apiData.base_price / 100) : fallback.price,
-            pricePaise: apiData.base_price || fallback.pricePaise,
-            availableSizes: variantSizes as any,
+          const variantColors =
+            apiData.variants && apiData.variants.length > 0
+              ? (Array.from(new Set(apiData.variants.map((v: any) => v.color))).filter(Boolean) as string[])
+              : ['Standard'];
+
+          const swatches = variantColors.map((c) => ({
+            name: c,
+            hex: c.toLowerCase().includes('black')
+              ? '#141414'
+              : c.toLowerCase().includes('stone')
+              ? '#D9D1C3'
+              : '#F4F0E8',
+          }));
+
+          const imagesList: string[] =
+            Array.isArray(apiData.images) && apiData.images.length > 0
+              ? apiData.images.map((im: any) => im.url || im)
+              : ['/images/vyomik/products/qikink-tee-cyber-white.png'];
+
+          const isSweatshirt = apiData.category === 'sweatshirt';
+          const isHoodie = apiData.category?.includes('hoodie');
+
+          const mapped: ShopProduct = {
+            id: String(apiData.id || apiData.slug),
+            slug: apiData.slug,
+            name: apiData.name,
+            category: isSweatshirt ? 'sweatshirt' : isHoodie ? 'hoodies' : 'oversized',
+            categoryLabel: isSweatshirt ? 'Sweatshirt' : isHoodie ? 'Hoodies' : 'Oversized',
+            price: apiData.base_price ? Math.round(apiData.base_price / 100) : 799,
+            oldPrice: apiData.base_price ? Math.round((apiData.base_price / 100) * 1.35) : 1199,
+            pricePaise: apiData.base_price || 79900,
+            color: swatches[0]?.hex || '#141414',
+            colorName: swatches[0]?.name || 'Standard',
+            swatches,
+            availableSizes: variantSizes,
+            primaryImage: imagesList[0],
+            gallery: imagesList,
+            description: apiData.description || '',
+            fabricSpecs: '240 GSM 100% Combed Cotton',
           };
-          setProduct(merged);
+
+          setProduct(mapped);
           setError(null);
         }
       } catch (err: any) {
         if (isMounted) {
-          // Gracefully fallback to static catalog
-          setProduct(fallback);
-          setError(null); // Silent graceful fallback for robust offline/demo rendering
+          setError(err.message || 'Product not found');
         }
       } finally {
         if (isMounted) {
@@ -96,7 +133,6 @@ export function useProductDetail(slug?: string): UseProductDetailResult {
     };
   }, [slug]);
 
-  // Update selectedColor & selectedSize when product changes
   useEffect(() => {
     if (product.swatches && product.swatches.length > 0) {
       setSelectedColor(product.swatches[0].name);
@@ -134,4 +170,3 @@ export function useProductDetail(slug?: string): UseProductDetailResult {
     setQuantity,
   };
 }
-

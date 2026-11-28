@@ -32,8 +32,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 
     # For local SQLite development, automatically create tables if needed
     if "sqlite" in settings.DATABASE_URL:
-        from app.core.database import engine, Base, AsyncSessionLocal
-        from app.core.seeder import seed_demo_products_if_empty
+        from app.core.database import engine, Base
         from app.models import (  # noqa: F401
             Product, ProductVariant, VariantQikinkSku, ProductImage,
             Customer, Address, Order, OrderItem, Return, Payment,
@@ -42,18 +41,12 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         )
         async with engine.begin() as conn:
             await conn.run_sync(Base.metadata.create_all)
-        
-        async with AsyncSessionLocal() as session:
-            await seed_demo_products_if_empty(session)
 
-        logger.info("Local SQLite database initialized with all 12 tables and seeded catalog.")
+        logger.info("Local SQLite database initialized with all 12 tables (demo auto-seeding disabled).")
 
     # Initialize MongoDB & Beanie ODM
     from app.mongodb.connection import init_mongodb, close_mongodb
-    from app.mongodb.seeder import seed_mongodb_products_if_empty
-    mongo_ok = await init_mongodb()
-    if mongo_ok:
-        await seed_mongodb_products_if_empty()
+    await init_mongodb()
 
     yield
     await close_mongodb()

@@ -16,42 +16,71 @@ interface DispatchLog {
   timestamp: string;
 }
 
-const DISPATCH_HISTORY: DispatchLog[] = [
-  { id: '1', orderNumber: 'VYO-784912', qikinkOrderId: 'QIK-89124', courier: 'Delhivery Surface', trackingNumber: 'DELHIVERY-789123441', status: 'acknowledged', timestamp: '2026-11-21 14:35' },
-  { id: '2', orderNumber: 'VYO-784911', qikinkOrderId: 'QIK-89125', courier: 'Delhivery Surface', trackingNumber: 'DELHIVERY-789123442', status: 'printing', timestamp: '2026-11-21 14:00' },
-  { id: '3', orderNumber: 'VYO-784910', qikinkOrderId: 'QIK-89098', courier: 'BlueDart Express', trackingNumber: 'BLUEDART-55442211', status: 'shipped', timestamp: '2026-11-21 13:10' },
-  { id: '4', orderNumber: 'VYO-784909', qikinkOrderId: 'QIK-88942', courier: 'Delhivery Surface', trackingNumber: 'DELHIVERY-99887766', status: 'delivered', timestamp: '2026-11-21 10:00' },
-];
-
 export const AdminFulfillmentPage: React.FC = () => {
   const [diagnosticResult, setDiagnosticResult] = useState<QikinkDiagnosticResult | null>(null);
   const [testing, setTesting] = useState<boolean>(false);
-  const [dispatchLogs, setDispatchLogs] = useState<DispatchLog[]>(DISPATCH_HISTORY);
+  const [dispatchLogs, setDispatchLogs] = useState<DispatchLog[]>([]);
 
   const fetchFulfillments = async () => {
     try {
-      const res = await fetch(`${API_BASE_URL}/api/v1/admin/orders`);
-      if (res.ok) {
-        const data = await res.json();
-        if (Array.isArray(data) && data.length > 0) {
-          const mapped: DispatchLog[] = data.map((o: any, idx: number) => {
-            const ordNum = o.orderNumber || o.order_number || `VYO-${idx}`;
-            const trackNum = o.trackingNumber || o.tracking_number;
-            return {
-              id: String(o.id || idx + 1),
-              orderNumber: ordNum,
-              qikinkOrderId: o.qikinkOrderId || o.qikink_order_id || `QIK-${ordNum.replace('VYO-', '')}`,
-              courier: (trackNum || '').includes('BLUE') ? 'BlueDart Express' : 'Delhivery Surface',
-              trackingNumber: trackNum || `DELHIVERY-${Math.floor(100000000 + Math.random() * 900000000)}`,
-              status: o.status === 'delivered' ? 'delivered' : o.status === 'dispatched' ? 'shipped' : o.status === 'processing' ? 'printing' : 'acknowledged',
-              timestamp: o.createdAt || o.created_at || '2026-11-21 14:35',
-            };
+      const [localRes, qikinkRes] = await Promise.all([
+        fetch(`${API_BASE_URL}/api/v1/admin/orders`).catch(() => null),
+        fetch(`${API_BASE_URL}/api/v1/admin/qikink/orders`).catch(() => null),
+      ]);
+
+      const combined: DispatchLog[] = [];
+      const seenQikinkIds = new Set<string>();
+
+      if (qikinkRes && qikinkRes.ok) {
+        const qData = await qikinkRes.json();
+        if (Array.isArray(qData)) {
+          qData.forEach((q: any, idx: number) => {
+            const qId = String(q.order_id || '');
+            if (qId) seenQikinkIds.add(qId);
+            const st = String(q.status || '').toLowerCase();
+            combined.push({
+              id: `qk_${qId || idx}`,
+              orderNumber: q.number || `QIK-${qId}`,
+              qikinkOrderId: qId || 'Pending',
+              courier: q.shipping?.courier_provider_name || q.shipping_type || 'Qikink Domestic Shipping',
+              trackingNumber: q.shipping?.awb || 'Awaiting AWB',
+              status: st.includes('deliver')
+                ? 'delivered'
+                : st.includes('ship') || st.includes('dispatch')
+                ? 'shipped'
+                : st.includes('print') || st.includes('prod')
+                ? 'printing'
+                : 'acknowledged',
+              timestamp: q.created_on || '',
+            });
           });
-          setDispatchLogs(mapped);
         }
       }
-    } catch {
-      // keep fallback
+
+      if (localRes && localRes.ok) {
+        const data = await localRes.json();
+        if (Array.isArray(data)) {
+          data.forEach((o: any, idx: number) => {
+            const qId = String(o.qikinkOrderId || o.qikink_order_id || '');
+            if (qId && seenQikinkIds.has(qId)) return;
+            const ordNum = o.orderNumber || o.order_number || '';
+            const trackNum = o.trackingNumber || o.tracking_number;
+            combined.push({
+              id: String(o.id || idx + 1),
+              orderNumber: ordNum,
+              qikinkOrderId: qId || 'Pending',
+              courier: (trackNum || '').includes('BLUE') ? 'BlueDart Express' : 'Delhivery Surface',
+              trackingNumber: trackNum || 'Awaiting AWB',
+              status: o.status === 'delivered' ? 'delivered' : o.status === 'dispatched' ? 'shipped' : o.status === 'processing' ? 'printing' : 'acknowledged',
+              timestamp: o.createdAt || o.created_at || '',
+            });
+          });
+        }
+      }
+
+      setDispatchLogs(combined);
+    } catch (err) {
+      console.warn('Failed to fetch fulfillments:', err);
     }
   };
 
@@ -64,28 +93,36 @@ export const AdminFulfillmentPage: React.FC = () => {
     const start = performance.now();
 
     try {
-      const res = await fetch(`${API_BASE_URL}/api/v1/orders/sandbox-test`, {
+      const res = await fetch(`${API_BASE_URL}/api/v1/admin/qikink/sandbox-test`, {
         method: 'POST',
       });
       const latencyMs = Math.round(performance.now() - start);
       const data = await res.json().catch(() => ({}));
 
-      if (res.ok) {
+      const formatDetail = (detail: any): string => {
+        if (!detail) return '';
+        if (typeof detail === 'string') return detail;
+        if (Array.isArray(detail)) return detail.map((d) => d?.msg || JSON.stringify(d)).join(', ');
+        return JSON.stringify(detail);
+      };
+
+      if (res.ok && data.success !== false) {
         setDiagnosticResult({
           timestamp: new Date().toLocaleTimeString(),
           status: 'success',
           httpStatus: res.status,
           latencyMs,
-          message: data.message || 'Qikink sandbox test order successfully dispatched and validated.',
+          message: String(data.message || 'Qikink sandbox test order successfully dispatched and validated.'),
           rawPayload: data,
         });
+        fetchFulfillments();
       } else {
         setDiagnosticResult({
           timestamp: new Date().toLocaleTimeString(),
           status: 'error',
           httpStatus: res.status,
           latencyMs,
-          message: data.detail || 'Qikink API rejected simulated dispatch test.',
+          message: formatDetail(data.detail) || String(data.message || 'Qikink API rejected simulated dispatch test.'),
           rawPayload: data,
         });
       }

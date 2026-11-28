@@ -11,49 +11,13 @@ interface RecommendedProduct {
   image: string;
 }
 
-const RECOMMENDED_PRODUCTS: RecommendedProduct[] = [
-  {
-    id: 'vy-prod-08',
-    slug: 'element-hoodie-black',
-    name: 'Core Hoodie – Black',
-    price: 2499,
-    image: '/images/vyomik/products/element-hoodie-black.webp',
-  },
-  {
-    id: 'vy-prod-04',
-    slug: 'core-hoodie-rust',
-    name: 'Core Hoodie – Rust',
-    price: 2499,
-    image: '/images/vyomik/products/core-hoodie-rust.png',
-  },
-  {
-    id: 'vy-prod-02',
-    slug: 'element-tee-black',
-    name: 'Element Tee – Black',
-    price: 1299,
-    image: '/images/vyomik/products/element-tee-black.webp',
-  },
-  {
-    id: 'vy-prod-03',
-    slug: 'heavyweight-sweatshirt-stone',
-    name: 'Heavyweight Sweatshirt – Stone',
-    price: 1499,
-    image: '/images/vyomik/products/terrain-cargos-charcoal.webp',
-  },
-  {
-    id: 'vy-prod-07',
-    slug: 'cyber-anime-oversized-tee-white',
-    name: 'Cyber Anime Oversized Tee',
-    price: 799,
-    image: '/assets/oversized-basic-tee.png',
-  },
-];
-
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
 const WISHLIST_STORAGE_KEY = 'vyomik_wishlist';
 
 export const YouMayAlsoLike: React.FC = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const [recommendedProducts, setRecommendedProducts] = useState<RecommendedProduct[]>([]);
   const [wishlist, setWishlist] = useState<string[]>(() => {
     try {
       const raw = localStorage.getItem(WISHLIST_STORAGE_KEY);
@@ -62,6 +26,29 @@ export const YouMayAlsoLike: React.FC = () => {
       return [];
     }
   });
+
+  useEffect(() => {
+    let mounted = true;
+    fetch(`${API_BASE_URL}/api/v1/products`)
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => {
+        if (mounted && Array.isArray(data)) {
+          setRecommendedProducts(
+            data.slice(0, 5).map((p: any) => ({
+              id: String(p.id || p.slug),
+              slug: p.slug,
+              name: p.name || p.title,
+              price: p.base_price ? Math.round(p.base_price / 100) : 799,
+              image: p.images?.[0]?.url || p.image_url || '/images/vyomik/products/qikink-tee-cyber-white.png',
+            }))
+          );
+        }
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   useEffect(() => {
     const handleStorage = () => {
@@ -104,6 +91,10 @@ export const YouMayAlsoLike: React.FC = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  if (recommendedProducts.length === 0) {
+    return null;
+  }
+
   return (
     <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 mt-14 sm:mt-20 pb-16 text-left">
       {/* Section Heading with Signature Orange Brush Underline */}
@@ -114,9 +105,9 @@ export const YouMayAlsoLike: React.FC = () => {
         </h2>
       </div>
 
-      {/* 5-Card Product Grid (Exact Reference Replica) */}
+      {/* Product Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-4.5">
-        {RECOMMENDED_PRODUCTS.map((prod) => {
+        {recommendedProducts.map((prod) => {
           const isWishlisted = wishlist.includes(prod.id);
 
           return (

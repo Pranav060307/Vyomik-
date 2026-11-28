@@ -6,18 +6,10 @@ import { WaitlistSubscriber, AdminCustomer } from '../types';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
 
-const CUSTOMER_COHORTS: AdminCustomer[] = [
-  { id: 'c1', fullName: 'Aarav Sharma', email: 'aarav.sharma@example.com', phone: '+91 98765 43210', city: 'Mumbai', totalOrders: 3, totalSpentPaise: 749700, lastOrderDate: '2026-11-21', isVip: true },
-  { id: 'c2', fullName: 'Ishaan Verma', email: 'ishaan.v@example.com', phone: '+91 91234 56789', city: 'Noida', totalOrders: 2, totalSpentPaise: 599800, lastOrderDate: '2026-11-21', isVip: true },
-  { id: 'c3', fullName: 'Rhea Patel', email: 'rhea.patel@example.com', phone: '+91 98111 22334', city: 'Bengaluru', totalOrders: 1, totalSpentPaise: 179900, lastOrderDate: '2026-11-21', isVip: false },
-  { id: 'c4', fullName: 'Kabir Mehta', email: 'kabir.m@example.com', phone: '+91 97654 32109', city: 'Ahmedabad', totalOrders: 1, totalSpentPaise: 94800, lastOrderDate: '2026-11-20', isVip: false },
-  { id: 'c5', fullName: 'Devika Nair', email: 'devika.n@example.com', phone: '+91 95432 10987', city: 'Kochi', totalOrders: 2, totalSpentPaise: 429800, lastOrderDate: '2026-11-18', isVip: true },
-];
-
 export const AdminCustomersPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'waitlist' | 'customers'>('waitlist');
   const [waitlistEmails, setWaitlistEmails] = useState<string[]>([]);
-  const [customers, setCustomers] = useState<AdminCustomer[]>(CUSTOMER_COHORTS);
+  const [customers, setCustomers] = useState<AdminCustomer[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
 
   const fetchWaitlist = async () => {
@@ -30,7 +22,7 @@ export const AdminCustomersPage: React.FC = () => {
         setWaitlistEmails(emails);
       }
     } catch {
-      setWaitlistEmails(['founder@vyomik.com', 'vip.collector@gmail.com', 'hypebeast.mumbai@outlook.com']);
+      setWaitlistEmails([]);
     } finally {
       setLoading(false);
     }
@@ -41,7 +33,7 @@ export const AdminCustomersPage: React.FC = () => {
       const res = await fetch(`${API_BASE_URL}/api/v1/admin/customers`);
       if (res.ok) {
         const data = await res.json();
-        if (Array.isArray(data) && data.length > 0) {
+        if (Array.isArray(data)) {
           setCustomers(
             data.map((c: any) => ({
               id: String(c.id),
@@ -49,9 +41,9 @@ export const AdminCustomersPage: React.FC = () => {
               email: c.email,
               phone: c.phone || 'N/A',
               city: c.city || 'India',
-              totalOrders: c.total_orders || c.totalOrders || 1,
-              totalSpentPaise: c.total_spent_paise || c.totalSpentPaise || 0,
-              lastOrderDate: c.last_order_date || c.lastOrderDate || '2026-11-21',
+              totalOrders: c.total_orders ?? c.totalOrders ?? 0,
+              totalSpentPaise: c.total_spent_paise ?? c.totalSpentPaise ?? 0,
+              lastOrderDate: c.last_order_date || c.lastOrderDate || '',
               isVip: Boolean(c.is_vip ?? c.isVip),
             }))
           );

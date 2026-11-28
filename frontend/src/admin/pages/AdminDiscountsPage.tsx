@@ -6,47 +6,8 @@ import { CouponCode } from '../types';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
 
-const INITIAL_COUPONS: CouponCode[] = [
-  {
-    id: 'c1',
-    code: 'VIP10',
-    discountType: 'percentage',
-    discountValue: 10,
-    minSubtotalPaise: 149900,
-    usageLimit: 500,
-    usageCount: 142,
-    isActive: true,
-    startsAt: '2026-11-01',
-    expiresAt: '2026-12-31',
-  },
-  {
-    id: 'c2',
-    code: 'LAUNCHDROP',
-    discountType: 'fixed_paise',
-    discountValue: 30000,
-    minSubtotalPaise: 249900,
-    usageLimit: 200,
-    usageCount: 68,
-    isActive: true,
-    startsAt: '2026-11-15',
-    expiresAt: '2026-11-30',
-  },
-  {
-    id: 'c3',
-    code: 'FREESHIP',
-    discountType: 'free_shipping',
-    discountValue: 0,
-    minSubtotalPaise: 99900,
-    usageLimit: 1000,
-    usageCount: 384,
-    isActive: false,
-    startsAt: '2026-10-01',
-    expiresAt: '2026-10-31',
-  },
-];
-
 export const AdminDiscountsPage: React.FC = () => {
-  const [coupons, setCoupons] = useState<CouponCode[]>(INITIAL_COUPONS);
+  const [coupons, setCoupons] = useState<CouponCode[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [showContractSpec, setShowContractSpec] = useState(false);
   const [newCode, setNewCode] = useState('');
@@ -59,7 +20,7 @@ export const AdminDiscountsPage: React.FC = () => {
       const res = await fetch(`${API_BASE_URL}/api/v1/admin/discounts`);
       if (res.ok) {
         const data = await res.json();
-        if (Array.isArray(data) && data.length > 0) {
+        if (Array.isArray(data)) {
           setCoupons(
             data.map((d: any) => ({
               id: d.id,

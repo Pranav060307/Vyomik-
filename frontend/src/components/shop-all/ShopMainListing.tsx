@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { SHOP_PRODUCTS, ShopProduct } from '../../config/shopProducts';
+import { ShopProduct } from '../../config/shopProducts';
 import { FilterSidebar, FilterState } from './FilterSidebar';
 import { ProductGridArea } from './ProductGridArea';
 
@@ -34,12 +34,12 @@ export const ShopMainListing: React.FC<ShopMainListingProps> = ({
     category: urlCategory,
   });
 
-  const [catalogProducts, setCatalogProducts] = useState<ShopProduct[]>(SHOP_PRODUCTS);
+  const [catalogProducts, setCatalogProducts] = useState<ShopProduct[]>([]);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState<boolean>(false);
 
-  // Fetch live products from backend to ensure Qikink / MongoDB items display
+  // Fetch live products strictly from backend database (no static demo fallback)
   useEffect(() => {
     let isMounted = true;
     async function loadLiveProducts() {
@@ -47,26 +47,13 @@ export const ShopMainListing: React.FC<ShopMainListingProps> = ({
         const res = await fetch(`${API_BASE_URL}/api/v1/products`);
         if (res.ok) {
           const data = await res.json();
-          if (Array.isArray(data) && data.length > 0 && isMounted) {
+          if (Array.isArray(data) && isMounted) {
             const liveMapped: ShopProduct[] = data.map((p: any) => {
-              const existing = SHOP_PRODUCTS.find((sp) => sp.slug === p.slug);
               const liveImg = p.images?.[0]?.url || p.image_url || p.primaryImage;
               const isSweatshirt = p.category === 'sweatshirt' || p.slug?.includes('sweatshirt');
               const isHoodie = p.category?.includes('hoodie') || p.slug?.includes('hoodie');
               const catKey = isSweatshirt ? 'sweatshirt' : isHoodie ? 'hoodies' : 'oversized';
               const catLabel = isSweatshirt ? 'Sweatshirt' : isHoodie ? 'Hoodies' : 'Oversized';
-
-              if (existing) {
-                return {
-                  ...existing,
-                  name: p.name || existing.name,
-                  category: catKey as any,
-                  categoryLabel: catLabel,
-                  price: p.base_price ? Math.round(p.base_price / 100) : existing.price,
-                  pricePaise: p.base_price || existing.pricePaise,
-                  primaryImage: liveImg || existing.primaryImage,
-                };
-              }
 
               const variantColors = Array.isArray(p.variants) && p.variants.length > 0
                 ? Array.from(new Set(p.variants.map((v: any) => v.color))).filter(Boolean)
@@ -105,13 +92,7 @@ export const ShopMainListing: React.FC<ShopMainListingProps> = ({
               };
             });
 
-            const combined = [...liveMapped];
-            for (const sp of SHOP_PRODUCTS) {
-              if (!combined.some((c) => c.slug === sp.slug)) {
-                combined.push(sp);
-              }
-            }
-            setCatalogProducts(combined);
+            setCatalogProducts(liveMapped);
           }
         }
       } catch (err) {

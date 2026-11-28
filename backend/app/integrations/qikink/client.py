@@ -281,8 +281,9 @@ class HttpQikinkClient(QikinkClient):
         token = await self.get_access_token()
         headers = self._get_auth_headers(token)
 
-        # In live mode or dashboard synced products, search_from_my_products=1
-        search_from_my_products = 1
+        # In live mode, lookup pre-created store products (search_from_my_products=1).
+        # In sandbox mode, Qikink does not mirror live dashboard "My Products", so use search_from_my_products=0.
+        search_from_my_products = 0 if self.settings.is_sandbox else 1
 
         total_rupees = (
             request.total_order_value_paise // 100
@@ -295,18 +296,31 @@ class HttpQikinkClient(QikinkClient):
             total_rupees = 799
 
         line_items_payload = []
-        for item in request.line_items:
+        for idx, item in enumerate(request.line_items):
             item_price = (
                 str(item.price_paise // 100)
                 if item.price_paise
                 else str(total_rupees // max(1, len(request.line_items)))
             )
-            line_items_payload.append({
+            line_item_obj: Dict[str, Any] = {
                 "search_from_my_products": search_from_my_products,
                 "sku": item.sku,
                 "quantity": str(item.quantity),
                 "price": item_price,
-            })
+            }
+            if search_from_my_products == 0:
+                line_item_obj["print_type_id"] = 1
+                line_item_obj["designs"] = [
+                    {
+                        "design_code": f"VY-{request.order_number}-{idx + 1}",
+                        "width_inches": "10",
+                        "height_inches": "12",
+                        "placement_sku": "fr",
+                        "design_link": "https://qikink.com/wp-content/uploads/2023/06/qikink-logo.png",
+                        "mockup_link": "https://qikink.com/wp-content/uploads/2023/06/qikink-logo.png",
+                    }
+                ]
+            line_items_payload.append(line_item_obj)
 
         payload = {
             "order_number": request.order_number,
@@ -338,7 +352,10 @@ class HttpQikinkClient(QikinkClient):
             body = {"raw_text": res.text, "status_code": res.status_code}
 
         is_success = res.status_code in (200, 201) and (
-            body.get("success") is True or body.get("status") == "success"
+            body.get("success") is True
+            or body.get("status") == "success"
+            or str(body.get("status_code")) == "200"
+            or bool(body.get("order_id"))
         )
         order_id = str(body.get("order_id", body.get("qikink_order_id", "")))
 

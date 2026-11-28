@@ -23,58 +23,21 @@ export const AdminDashboardPage: React.FC = () => {
   const [apiLatency, setApiLatency] = useState<number | null>(null);
   const [storeMode, setStoreMode] = useState<string>('live');
   const [loading, setLoading] = useState<boolean>(true);
-  const [totalNetSalesPaise, setTotalNetSalesPaise] = useState<number>(348200);
-  const [totalOrdersCount, setTotalOrdersCount] = useState<number>(14);
-  const [aovPaise, setAovPaise] = useState<number>(24871);
+  const [totalNetSalesPaise, setTotalNetSalesPaise] = useState<number>(0);
+  const [totalOrdersCount, setTotalOrdersCount] = useState<number>(0);
+  const [aovPaise, setAovPaise] = useState<number>(0);
   const [salesTrend, setSalesTrend] = useState<{ day: string; amount_paise: number; orders_count: number }[]>([
-    { day: 'Mon', amount_paise: 3200000, orders_count: 13 },
-    { day: 'Tue', amount_paise: 4800000, orders_count: 19 },
-    { day: 'Wed', amount_paise: 4100000, orders_count: 16 },
-    { day: 'Thu', amount_paise: 5600000, orders_count: 22 },
-    { day: 'Fri', amount_paise: 7200000, orders_count: 29 },
-    { day: 'Sat', amount_paise: 6500000, orders_count: 26 },
-    { day: 'Sun', amount_paise: 3420000, orders_count: 14 },
+    { day: 'Mon', amount_paise: 0, orders_count: 0 },
+    { day: 'Tue', amount_paise: 0, orders_count: 0 },
+    { day: 'Wed', amount_paise: 0, orders_count: 0 },
+    { day: 'Thu', amount_paise: 0, orders_count: 0 },
+    { day: 'Fri', amount_paise: 0, orders_count: 0 },
+    { day: 'Sat', amount_paise: 0, orders_count: 0 },
+    { day: 'Sun', amount_paise: 0, orders_count: 0 },
   ]);
 
   // Recent orders state
-  const [recentOrders, setRecentOrders] = useState<Partial<AdminOrder>[]>([
-    {
-      orderNumber: 'VYO-784912',
-      customerName: 'Aarav Sharma',
-      totalPaise: 249900,
-      status: 'confirmed',
-      paymentStatus: 'paid',
-      paymentMethod: 'upi',
-      createdAt: '12 mins ago',
-    },
-    {
-      orderNumber: 'VYO-784911',
-      customerName: 'Ishaan Verma',
-      totalPaise: 429800,
-      status: 'processing',
-      paymentStatus: 'paid',
-      paymentMethod: 'card',
-      createdAt: '48 mins ago',
-    },
-    {
-      orderNumber: 'VYO-784910',
-      customerName: 'Rhea Patel',
-      totalPaise: 179900,
-      status: 'dispatched',
-      paymentStatus: 'paid',
-      paymentMethod: 'prepaid',
-      createdAt: '2 hours ago',
-    },
-    {
-      orderNumber: 'VYO-784909',
-      customerName: 'Kabir Mehta',
-      totalPaise: 94800,
-      status: 'delivered',
-      paymentStatus: 'paid',
-      paymentMethod: 'cod',
-      createdAt: '5 hours ago',
-    },
-  ]);
+  const [recentOrders, setRecentOrders] = useState<Partial<AdminOrder>[]>([]);
 
   const fetchLiveTelemetry = async () => {
     setLoading(true);
@@ -89,7 +52,7 @@ export const AdminDashboardPage: React.FC = () => {
         if (data.aov_paise !== undefined) setAovPaise(data.aov_paise);
         if (data.waitlist_subscribers_count !== undefined) setWaitlistCount(data.waitlist_subscribers_count);
         if (Array.isArray(data.sales_7d) && data.sales_7d.length > 0) setSalesTrend(data.sales_7d);
-        if (Array.isArray(data.recent_orders) && data.recent_orders.length > 0) {
+        if (Array.isArray(data.recent_orders)) {
           setRecentOrders(
             data.recent_orders.map((r: any) => ({
               orderNumber: r.order_number,

@@ -8,6 +8,8 @@ import {
   ExternalLink,
   RefreshCw,
   Sparkles,
+  Trash2,
+  Info,
 } from 'lucide-react';
 import { DataTable, Column } from '../components/DataTable';
 import { StatusBadge } from '../components/StatusBadge';
@@ -15,97 +17,8 @@ import { AdminProduct } from '../types';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
 
-const FALLBACK_PRODUCTS: AdminProduct[] = [
-  {
-    id: 'prod_1',
-    slug: 'core-hoodie-ivory',
-    title: 'Core Hoodie — Ivory',
-    description: 'Signature heavyweight 420 GSM French Terry hoodie with minimal chest branding.',
-    category: 'hoodies',
-    basePricePaise: 249900,
-    compareAtPricePaise: 299900,
-    isActive: true,
-    featured: true,
-    images: ['/assets/essential-hoodie.png'],
-    fabricGsm: 420,
-    fabricComposition: '100% Combed Cotton',
-    createdAt: '2026-11-19',
-    updatedAt: '2026-11-21',
-    variants: [
-      { id: 'v1', sku: 'VYO-HOOD-IVR-S', size: 'S', color: 'Ivory', pricePaise: 249900, inStock: true },
-      { id: 'v2', sku: 'VYO-HOOD-IVR-M', size: 'M', color: 'Ivory', pricePaise: 249900, inStock: true },
-      { id: 'v3', sku: 'VYO-HOOD-IVR-L', size: 'L', color: 'Ivory', pricePaise: 249900, inStock: true },
-      { id: 'v4', sku: 'VYO-HOOD-IVR-XL', size: 'XL', color: 'Ivory', pricePaise: 249900, inStock: true },
-    ],
-  },
-  {
-    id: 'prod_2',
-    slug: 'core-hoodie-black',
-    title: 'Core Hoodie — Black',
-    description: 'Onyx Black heavyweight luxury hoodie engineered for daily durability.',
-    category: 'hoodies',
-    basePricePaise: 249900,
-    compareAtPricePaise: 299900,
-    isActive: true,
-    featured: true,
-    images: ['/assets/essential-hoodie.png'],
-    fabricGsm: 420,
-    fabricComposition: '100% Combed Cotton',
-    createdAt: '2026-11-19',
-    updatedAt: '2026-11-21',
-    variants: [
-      { id: 'v5', sku: 'VYO-HOOD-BLK-S', size: 'S', color: 'Black', pricePaise: 249900, inStock: true },
-      { id: 'v6', sku: 'VYO-HOOD-BLK-M', size: 'M', color: 'Black', pricePaise: 249900, inStock: true },
-      { id: 'v7', sku: 'VYO-HOOD-BLK-L', size: 'L', color: 'Black', pricePaise: 249900, inStock: true },
-      { id: 'v8', sku: 'VYO-HOOD-BLK-XL', size: 'XL', color: 'Black', pricePaise: 249900, inStock: false },
-    ],
-  },
-  {
-    id: 'prod_3',
-    slug: 'wordmark-tee-rust',
-    title: 'Wordmark Tee — Rust',
-    description: 'Relaxed drop-shoulder tee with screenprinted high-density chest typography.',
-    category: 'oversized',
-    basePricePaise: 179900,
-    compareAtPricePaise: 229900,
-    isActive: true,
-    featured: false,
-    images: ['/assets/vyomik-logo-tee.png'],
-    fabricGsm: 240,
-    fabricComposition: '100% Organic Cotton',
-    createdAt: '2026-11-19',
-    updatedAt: '2026-11-21',
-    variants: [
-      { id: 'v9', sku: 'VYO-TEE-WDM-RST-S', size: 'S', color: 'Rust', pricePaise: 179900, inStock: true },
-      { id: 'v10', sku: 'VYO-TEE-WDM-RST-M', size: 'M', color: 'Rust', pricePaise: 179900, inStock: true },
-      { id: 'v11', sku: 'VYO-TEE-WDM-RST-L', size: 'L', color: 'Rust', pricePaise: 179900, inStock: true },
-    ],
-  },
-  {
-    id: 'prod_4',
-    slug: 'element-tee-black',
-    title: 'Element Tee — Black',
-    description: 'Clean minimalist tee with subtle tonal mountain contour print on the reverse.',
-    category: 'oversized',
-    basePricePaise: 179900,
-    compareAtPricePaise: 219900,
-    isActive: true,
-    featured: false,
-    images: ['/assets/oversized-basic-tee.png'],
-    fabricGsm: 240,
-    fabricComposition: '100% Organic Cotton',
-    createdAt: '2026-11-19',
-    updatedAt: '2026-11-21',
-    variants: [
-      { id: 'v12', sku: 'VYO-TEE-ELM-BLK-S', size: 'S', color: 'Black', pricePaise: 179900, inStock: true },
-      { id: 'v13', sku: 'VYO-TEE-ELM-BLK-M', size: 'M', color: 'Black', pricePaise: 179900, inStock: true },
-      { id: 'v14', sku: 'VYO-TEE-ELM-BLK-L', size: 'L', color: 'Black', pricePaise: 179900, inStock: true },
-    ],
-  },
-];
-
 export const AdminProductsPage: React.FC = () => {
-  const [products, setProducts] = useState<AdminProduct[]>(FALLBACK_PRODUCTS);
+  const [products, setProducts] = useState<AdminProduct[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [createSubmitting, setCreateSubmitting] = useState<boolean>(false);
@@ -114,10 +27,11 @@ export const AdminProductsPage: React.FC = () => {
   const [newTitle, setNewTitle] = useState('');
   const [newSlug, setNewSlug] = useState('');
   const [newCategory, setNewCategory] = useState<'oversized' | 'sweatshirt' | 'hoodies'>('oversized');
-  const [newPriceINR, setNewPriceINR] = useState('2499');
-  const [newGsm, setNewGsm] = useState('420');
+  const [newPriceINR, setNewPriceINR] = useState('799');
+  const [newImageUrl, setNewImageUrl] = useState('/images/vyomik/products/qikink-tee-cyber-white.png');
+  const [newQikinkSkuPrefix, setNewQikinkSkuPrefix] = useState('');
   const [newDescription, setNewDescription] = useState('');
-  const [newColors, setNewColors] = useState('Ivory, Black, Rust');
+  const [newColors, setNewColors] = useState('Black');
 
   const fetchLiveProducts = async () => {
     setLoading(true);
@@ -125,35 +39,35 @@ export const AdminProductsPage: React.FC = () => {
       const res = await fetch(`${API_BASE_URL}/api/v1/products`);
       if (res.ok) {
         const data = await res.json();
-        if (Array.isArray(data) && data.length > 0) {
+        if (Array.isArray(data)) {
           const mapped: AdminProduct[] = data.map((p: any) => ({
             id: String(p.id || p.slug),
             slug: p.slug,
-            title: p.title || p.name,
+            title: p.name || p.title,
             description: p.description || '',
             category: p.category === 'sweatshirt' ? 'sweatshirt' : p.category?.includes('hoodie') ? 'hoodies' : 'oversized',
-            basePricePaise: p.base_price || 249900,
+            basePricePaise: p.base_price || 79900,
             isActive: p.is_active ?? true,
             featured: Boolean(p.featured),
-            images: p.images?.map((im: any) => im.url || im) || ['/assets/essential-hoodie.png'],
-            fabricGsm: p.fabric_gsm || 420,
+            images: p.images?.map((im: any) => im.url || im) || ['/images/vyomik/products/qikink-tee-cyber-white.png'],
+            fabricGsm: p.fabric_gsm || 240,
             fabricComposition: p.fabric_composition || '100% Cotton',
-            createdAt: p.created_at || '2026-11-20',
-            updatedAt: p.updated_at || '2026-11-21',
+            createdAt: p.created_at || '',
+            updatedAt: p.updated_at || '',
             variants: (p.variants || []).map((v: any) => ({
               id: String(v.id || v.sku),
-              sku: v.sku,
+              sku: v.sku || v.product_sku || v.store_sku || '',
               size: v.size || 'M',
               color: v.color || 'Standard',
-              pricePaise: v.price_paise || p.base_price || 249900,
-              inStock: v.in_stock ?? true,
+              pricePaise: v.price || v.price_paise || p.base_price || 79900,
+              inStock: v.is_active ?? v.in_stock ?? true,
             })),
           }));
           setProducts(mapped);
         }
       }
-    } catch {
-      // keep fallback
+    } catch (err) {
+      console.error('Failed to fetch products:', err);
     } finally {
       setLoading(false);
     }
@@ -172,9 +86,26 @@ export const AdminProductsPage: React.FC = () => {
     setNewSlug(generatedSlug);
   };
 
+  const handleDeleteProduct = async (slug: string, title: string) => {
+    if (!window.confirm(`Delete "${title}" permanently from the store?`)) return;
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/v1/products/${encodeURIComponent(slug)}`, {
+        method: 'DELETE',
+      });
+      if (res.ok) {
+        setProducts((prev) => prev.filter((p) => p.slug !== slug));
+      } else {
+        const err = await res.json().catch(() => ({}));
+        alert(err.detail || 'Failed to delete product.');
+      }
+    } catch {
+      alert('Network error while deleting product.');
+    }
+  };
+
   const handleCreateProduct = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newTitle || !newSlug) {
+    if (!newTitle.trim() || !newSlug.trim()) {
       setCreateFeedback({ type: 'error', message: 'Title and URL slug are mandatory fields.' });
       return;
     }
@@ -182,28 +113,32 @@ export const AdminProductsPage: React.FC = () => {
     setCreateSubmitting(true);
     setCreateFeedback(null);
 
-    const pricePaise = parseInt(newPriceINR, 10) * 100;
+    const pricePaise = Math.max(100, Math.round((parseFloat(newPriceINR) || 799) * 100));
     const sizes = ['S', 'M', 'L', 'XL'];
     const colorsList = newColors.split(',').map((c) => c.trim()).filter(Boolean);
+    const activeColors = colorsList.length > 0 ? colorsList : ['Standard'];
+    const skuBase = newQikinkSkuPrefix.trim() || `VYO-${newCategory.substring(0, 4).toUpperCase()}`;
 
     const variantsPayload = sizes.flatMap((sz) =>
-      colorsList.map((col) => ({
-        sku: `VYO-${newCategory.substring(0, 4).toUpperCase()}-${col.substring(0, 3).toUpperCase()}-${sz}`,
-        size: sz,
-        color: col,
-        price_paise: pricePaise,
-        in_stock: true,
-      }))
+      activeColors.map((col) => {
+        const fullSku = `${skuBase}-${sz}`;
+        return {
+          size: sz,
+          color: col,
+          price: pricePaise,
+          store_sku: fullSku,
+          product_sku: fullSku,
+        };
+      })
     );
 
     const payload = {
-      slug: newSlug,
-      title: newTitle,
-      description: newDescription || `${newTitle} crafted for premium daily comfort.`,
+      slug: newSlug.trim(),
+      name: newTitle.trim(),
+      description: newDescription.trim() || `${newTitle.trim()} crafted for premium daily comfort.`,
       category: newCategory,
       base_price: pricePaise,
-      is_active: true,
-      fabric_gsm: parseInt(newGsm, 10) || 420,
+      image_url: newImageUrl.trim() || '/images/vyomik/products/qikink-tee-cyber-white.png',
       variants: variantsPayload,
     };
 
@@ -219,39 +154,21 @@ export const AdminProductsPage: React.FC = () => {
           type: 'success',
           message: `Product "${newTitle}" published directly to live catalog.`,
         });
+        setNewTitle('');
+        setNewSlug('');
+        setNewDescription('');
+        setNewQikinkSkuPrefix('');
         setTimeout(() => {
           setIsModalOpen(false);
+          setCreateFeedback(null);
           fetchLiveProducts();
-        }, 1200);
+        }, 900);
       } else {
-        const localProduct: AdminProduct = {
-          id: `local_${Date.now()}`,
-          slug: newSlug,
-          title: newTitle,
-          description: newDescription,
-          category: newCategory,
-          basePricePaise: pricePaise,
-          isActive: true,
-          featured: false,
-          images: ['/assets/essential-hoodie.png'],
-          fabricGsm: parseInt(newGsm, 10) || 420,
-          createdAt: new Date().toISOString().split('T')[0],
-          updatedAt: new Date().toISOString().split('T')[0],
-          variants: variantsPayload.map((v, i) => ({
-            id: `v_${i}`,
-            sku: v.sku,
-            size: v.size,
-            color: v.color,
-            pricePaise: v.price_paise,
-            inStock: true,
-          })),
-        };
-        setProducts((prev) => [localProduct, ...prev]);
+        const err = await res.json().catch(() => ({}));
         setCreateFeedback({
-          type: 'success',
-          message: `Product "${newTitle}" added to catalog cache.`,
+          type: 'error',
+          message: err.detail || `Server rejected product (HTTP ${res.status}).`,
         });
-        setTimeout(() => setIsModalOpen(false), 1200);
       }
     } catch {
       setCreateFeedback({
@@ -300,7 +217,7 @@ export const AdminProductsPage: React.FC = () => {
     },
     {
       key: 'variants',
-      header: 'Variants',
+      header: 'Qikink SKUs',
       align: 'center',
       render: (p) => (
         <span className="text-xs text-[#A8A29E] font-medium">
@@ -315,18 +232,28 @@ export const AdminProductsPage: React.FC = () => {
     },
     {
       key: 'slug',
-      header: 'Storefront',
+      header: 'Actions',
       align: 'right',
       render: (p) => (
-        <a
-          href={`/product/${p.slug}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 text-xs font-semibold text-[#C85A2E] hover:underline"
-        >
-          <span>View</span>
-          <ExternalLink className="w-3 h-3" />
-        </a>
+        <div className="inline-flex items-center gap-3">
+          <a
+            href={`/product/${p.slug}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#C85A2E] hover:underline"
+          >
+            <span>View</span>
+            <ExternalLink className="w-3 h-3" />
+          </a>
+          <button
+            type="button"
+            onClick={() => handleDeleteProduct(p.slug, p.title)}
+            className="p-1.5 text-[#716B63] hover:text-[#D47984] transition-colors cursor-pointer"
+            title="Delete product"
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
+        </div>
       ),
     },
   ];
@@ -343,7 +270,7 @@ export const AdminProductsPage: React.FC = () => {
             Product Catalog (PIM)<span className="text-[#C85A2E]">.</span>
           </h1>
           <p className="text-xs text-[#A8A29E] mt-1">
-            Manage streetwear styles, GSM specifications, variant matrices & Qikink SKUs
+            Manage live products, variant matrices & Qikink Sandbox/Live SKUs
           </p>
         </div>
 
@@ -366,6 +293,14 @@ export const AdminProductsPage: React.FC = () => {
         </div>
       </div>
 
+      {/* Qikink API Info Banner */}
+      <div className="p-4 bg-[#141414] border border-[#242321] rounded-2xl flex items-start gap-3 text-xs text-[#A8A29E]">
+        <Info className="w-4 h-4 text-[#C85A2E] shrink-0 mt-0.5" />
+        <div>
+          <span className="text-[#F4F0E8] font-semibold">Qikink Custom API Note:</span> Qikink Sandbox &amp; Live APIs only expose order endpoints (not a product-listing endpoint). Add your Qikink products here with their exact <code className="text-[#C85A2E]">Qikink SKU</code> so they appear on the storefront and auto-dispatch to Qikink at checkout.
+        </div>
+      </div>
+
       {/* Catalog Table */}
       <DataTable
         columns={columns}
@@ -377,13 +312,13 @@ export const AdminProductsPage: React.FC = () => {
       {/* Create Product Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="w-full max-w-lg bg-[#141414] border border-[#242321] rounded-2xl p-6 sm:p-8 shadow-2xl relative font-montserrat">
+          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-[#141414] border border-[#242321] rounded-2xl p-6 sm:p-8 shadow-2xl relative font-montserrat">
             <div className="flex items-center justify-between pb-4 border-b border-[#242321]">
               <div>
                 <span className="text-[10px] uppercase font-bold tracking-widest text-[#C85A2E]">
                   CATALOG ENTRY
                 </span>
-                <h3 className="text-xl font-bold text-[#F4F0E8] mt-0.5">New Streetwear Product</h3>
+                <h3 className="text-xl font-bold text-[#F4F0E8] mt-0.5">New Qikink Product</h3>
               </div>
               <button
                 onClick={() => setIsModalOpen(false)}
@@ -436,13 +371,14 @@ export const AdminProductsPage: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#D9D1C3] mb-1.5">Base Price (INR)</label>
+                  <label className="block text-xs font-medium text-[#D9D1C3] mb-1.5">Price (INR)</label>
                   <input
                     type="number"
                     required
+                    min="1"
                     value={newPriceINR}
                     onChange={(e) => setNewPriceINR(e.target.value)}
-                    placeholder="2499"
+                    placeholder="799"
                     className="w-full bg-[#0B0B0B] border border-[#242321] focus:border-[#C85A2E] rounded-xl px-4 py-3 text-xs text-[#F4F0E8] placeholder:text-[#716B63] outline-none transition-colors"
                   />
                 </div>
@@ -462,28 +398,42 @@ export const AdminProductsPage: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#D9D1C3] mb-1.5">Fabric Weight (GSM)</label>
+                  <label className="block text-xs font-medium text-[#D9D1C3] mb-1.5">Qikink SKU Prefix</label>
                   <input
-                    type="number"
-                    value={newGsm}
-                    onChange={(e) => setNewGsm(e.target.value)}
-                    placeholder="420"
+                    type="text"
+                    value={newQikinkSkuPrefix}
+                    onChange={(e) => setNewQikinkSkuPrefix(e.target.value)}
+                    placeholder="e.g. UOsMRnHs-Blk"
                     className="w-full bg-[#0B0B0B] border border-[#242321] focus:border-[#C85A2E] rounded-xl px-4 py-3 text-xs text-[#F4F0E8] placeholder:text-[#716B63] outline-none transition-colors"
                   />
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-medium text-[#D9D1C3] mb-1.5">
-                  Colors (comma separated)
-                </label>
-                <input
-                  type="text"
-                  value={newColors}
-                  onChange={(e) => setNewColors(e.target.value)}
-                  placeholder="Ivory, Black, Rust"
-                  className="w-full bg-[#0B0B0B] border border-[#242321] focus:border-[#C85A2E] rounded-xl px-4 py-3 text-xs text-[#F4F0E8] placeholder:text-[#716B63] outline-none transition-colors"
-                />
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-[#D9D1C3] mb-1.5">
+                    Colors (comma separated)
+                  </label>
+                  <input
+                    type="text"
+                    value={newColors}
+                    onChange={(e) => setNewColors(e.target.value)}
+                    placeholder="Black, White"
+                    className="w-full bg-[#0B0B0B] border border-[#242321] focus:border-[#C85A2E] rounded-xl px-4 py-3 text-xs text-[#F4F0E8] placeholder:text-[#716B63] outline-none transition-colors"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#D9D1C3] mb-1.5">
+                    Product Image URL
+                  </label>
+                  <input
+                    type="text"
+                    value={newImageUrl}
+                    onChange={(e) => setNewImageUrl(e.target.value)}
+                    placeholder="/images/vyomik/products/..."
+                    className="w-full bg-[#0B0B0B] border border-[#242321] focus:border-[#C85A2E] rounded-xl px-4 py-3 text-xs text-[#F4F0E8] placeholder:text-[#716B63] outline-none transition-colors"
+                  />
+                </div>
               </div>
 
               <div>

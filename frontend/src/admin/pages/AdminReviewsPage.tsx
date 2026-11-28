@@ -6,59 +6,8 @@ import { AdminReview } from '../types';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
 
-const INITIAL_REVIEWS: AdminReview[] = [
-  {
-    id: 'rev_1',
-    productSlug: 'core-hoodie-ivory',
-    productTitle: 'Core Hoodie — Ivory',
-    customerName: 'Aarav Sharma',
-    rating: 5,
-    title: 'The fabric weight is unreal.',
-    comment: '420 GSM French Terry feels substantial and structured. Sits perfectly on shoulders without drooping. Worth every rupee.',
-    verifiedPurchase: true,
-    status: 'approved',
-    createdAt: '2026-11-20',
-  },
-  {
-    id: 'rev_2',
-    productSlug: 'core-hoodie-black',
-    productTitle: 'Core Hoodie — Black',
-    customerName: 'Ishaan Verma',
-    rating: 5,
-    title: 'Best streetwear silhouette in India right now.',
-    comment: 'The collar contour and ribbed cuffs feel luxury-tier. Delivery was within 3 days via Delhivery.',
-    verifiedPurchase: true,
-    status: 'approved',
-    createdAt: '2026-11-19',
-  },
-  {
-    id: 'rev_3',
-    productSlug: 'wordmark-tee-rust',
-    productTitle: 'Wordmark Tee — Rust',
-    customerName: 'Rhea Patel',
-    rating: 4,
-    title: 'Terracotta hue is gorgeous.',
-    comment: 'Color is even better in person under natural light. Relaxed fit is true to size.',
-    verifiedPurchase: true,
-    status: 'pending',
-    createdAt: '2026-11-18',
-  },
-  {
-    id: 'rev_4',
-    productSlug: 'element-tee-black',
-    productTitle: 'Element Tee — Black',
-    customerName: 'Anonymous Reviewer',
-    rating: 2,
-    title: 'Shipping delay',
-    comment: 'Took longer than expected to ship to my pincode.',
-    verifiedPurchase: false,
-    status: 'flagged',
-    createdAt: '2026-11-16',
-  },
-];
-
 export const AdminReviewsPage: React.FC = () => {
-  const [reviews, setReviews] = useState<AdminReview[]>(INITIAL_REVIEWS);
+  const [reviews, setReviews] = useState<AdminReview[]>([]);
   const [activeFilter, setActiveFilter] = useState<string>('all');
 
   const fetchReviews = async () => {
@@ -66,7 +15,7 @@ export const AdminReviewsPage: React.FC = () => {
       const res = await fetch(`${API_BASE_URL}/api/v1/admin/reviews`);
       if (res.ok) {
         const data = await res.json();
-        if (Array.isArray(data) && data.length > 0) {
+        if (Array.isArray(data)) {
           setReviews(
             data.map((d: any) => ({
               id: d.id,

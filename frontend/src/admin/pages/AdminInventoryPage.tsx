@@ -18,23 +18,8 @@ interface InventoryItem {
   lowStockThreshold: number;
 }
 
-const INVENTORY_DATA: InventoryItem[] = [
-  { id: '1', sku: 'VYO-HOOD-IVR-S', productTitle: 'Core Hoodie — Ivory', category: 'Hoodies', size: 'S', color: 'Ivory', stockType: 'POD On-Demand', inStock: true, unitsAvailable: 15, lowStockThreshold: 5 },
-  { id: '2', sku: 'VYO-HOOD-IVR-M', productTitle: 'Core Hoodie — Ivory', category: 'Hoodies', size: 'M', color: 'Ivory', stockType: 'POD On-Demand', inStock: true, unitsAvailable: 28, lowStockThreshold: 5 },
-  { id: '3', sku: 'VYO-HOOD-IVR-L', productTitle: 'Core Hoodie — Ivory', category: 'Hoodies', size: 'L', color: 'Ivory', stockType: 'POD On-Demand', inStock: true, unitsAvailable: 22, lowStockThreshold: 5 },
-  { id: '4', sku: 'VYO-HOOD-IVR-XL', productTitle: 'Core Hoodie — Ivory', category: 'Hoodies', size: 'XL', color: 'Ivory', stockType: 'POD On-Demand', inStock: true, unitsAvailable: 12, lowStockThreshold: 5 },
-  { id: '5', sku: 'VYO-HOOD-BLK-S', productTitle: 'Core Hoodie — Black', category: 'Hoodies', size: 'S', color: 'Black', stockType: 'POD On-Demand', inStock: true, unitsAvailable: 18, lowStockThreshold: 5 },
-  { id: '6', sku: 'VYO-HOOD-BLK-M', productTitle: 'Core Hoodie — Black', category: 'Hoodies', size: 'M', color: 'Black', stockType: 'POD On-Demand', inStock: true, unitsAvailable: 34, lowStockThreshold: 5 },
-  { id: '7', sku: 'VYO-HOOD-BLK-L', productTitle: 'Core Hoodie — Black', category: 'Hoodies', size: 'L', color: 'Black', stockType: 'POD On-Demand', inStock: true, unitsAvailable: 25, lowStockThreshold: 5 },
-  { id: '8', sku: 'VYO-HOOD-BLK-XL', productTitle: 'Core Hoodie — Black', category: 'Hoodies', size: 'XL', color: 'Black', stockType: 'POD On-Demand', inStock: false, unitsAvailable: 0, lowStockThreshold: 5 },
-  { id: '9', sku: 'VYO-TEE-WDM-RST-S', productTitle: 'Wordmark Tee — Rust', category: 'Tees', size: 'S', color: 'Rust', stockType: 'POD On-Demand', inStock: true, unitsAvailable: 14, lowStockThreshold: 5 },
-  { id: '10', sku: 'VYO-TEE-WDM-RST-M', productTitle: 'Wordmark Tee — Rust', category: 'Tees', size: 'M', color: 'Rust', stockType: 'POD On-Demand', inStock: true, unitsAvailable: 3, lowStockThreshold: 5 },
-  { id: '11', sku: 'VYO-TEE-ELM-BLK-L', productTitle: 'Element Tee — Black', category: 'Tees', size: 'L', color: 'Black', stockType: 'POD On-Demand', inStock: true, unitsAvailable: 19, lowStockThreshold: 5 },
-  { id: '12', sku: 'VYO-CAP-SND-OS', productTitle: 'VYOMIK Cap — Sand', category: 'Accessories', size: 'OS', color: 'Sand Khaki', stockType: 'Buffered Stock', inStock: true, unitsAvailable: 45, lowStockThreshold: 10 },
-];
-
 export const AdminInventoryPage: React.FC = () => {
-  const [items, setItems] = useState<InventoryItem[]>(INVENTORY_DATA);
+  const [items, setItems] = useState<InventoryItem[]>([]);
   const [activeFilter, setActiveFilter] = useState<string>('all');
   const [loading, setLoading] = useState<boolean>(true);
 
@@ -44,7 +29,7 @@ export const AdminInventoryPage: React.FC = () => {
       const res = await fetch(`${API_BASE_URL}/api/v1/admin/inventory`);
       if (res.ok) {
         const data = await res.json();
-        if (Array.isArray(data) && data.length > 0) {
+        if (Array.isArray(data)) {
           setItems(
             data.map((d: any) => ({
               id: String(d.id),
@@ -55,7 +40,7 @@ export const AdminInventoryPage: React.FC = () => {
               color: d.color,
               stockType: d.stock_type || 'POD On-Demand',
               inStock: Boolean(d.in_stock),
-              unitsAvailable: d.units_available ?? 25,
+              unitsAvailable: d.units_available ?? 100,
               lowStockThreshold: d.low_stock_threshold ?? 5,
             }))
           );

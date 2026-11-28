@@ -370,3 +370,40 @@ async def create_product(
 
     # Return refreshed product
     return await get_product_by_slug(payload.slug, db)
+
+
+@router.delete(
+    "/products/{slug}",
+    summary="Permanently delete a product by slug from SQL and MongoDB",
+)
+async def delete_product(
+    slug: str,
+    db: AsyncSession = Depends(get_db),
+):
+    stmt = select(Product).where(Product.slug == slug)
+    res = await db.execute(stmt)
+    prod = res.scalars().first()
+    deleted_sql = False
+
+    if prod:
+        await db.delete(prod)
+        await db.commit()
+        deleted_sql = True
+
+    deleted_mongo = False
+    try:
+        from app.mongodb.models.product import ProductDoc
+        doc = await ProductDoc.find_one(ProductDoc.slug == slug)
+        if doc:
+            await doc.delete()
+            deleted_mongo = True
+    except Exception as me:
+        logger.warning(f"Failed to delete product '{slug}' from MongoDB: {me}")
+
+    if not deleted_sql and not deleted_mongo:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Product '{slug}' not found.",
+        )
+
+    return {"ok": True, "slug": slug, "message": f"Product '{slug}' deleted."}
