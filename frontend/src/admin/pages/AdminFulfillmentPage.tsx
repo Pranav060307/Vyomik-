@@ -47,10 +47,10 @@ export const AdminFulfillmentPage: React.FC = () => {
               status: st.includes('deliver')
                 ? 'delivered'
                 : st.includes('ship') || st.includes('dispatch')
-                ? 'shipped'
-                : st.includes('print') || st.includes('prod')
-                ? 'printing'
-                : 'acknowledged',
+                  ? 'shipped'
+                  : st.includes('print') || st.includes('prod')
+                    ? 'printing'
+                    : 'acknowledged',
               timestamp: q.created_on || '',
             });
           });
